@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}AVF – Abidjan Vélo Flotte | Location de vélos pour livreurs{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section style="min-height:100vh;background:linear-gradient(135deg,#0a0118 0%,#1a0440 50%,#2D0B57 100%);display:flex;align-items:center;position:relative;overflow:hidden;padding-top:64px;">
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(87,255,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(87,255,0,.04) 1px,transparent 1px);background-size:40px 40px;"></div>
+  <div style="position:absolute;top:20%;right:10%;width:400px;height:400px;background:rgba(78,20,140,.6);filter:blur(80px);border-radius:50%;"></div>
+  <div style="max-width:1200px;margin:0 auto;padding:4rem 2rem;position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(87,255,0,.1);border:1px solid rgba(87,255,0,.3);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--neon);font-weight:600;margin-bottom:1.5rem;">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--neon);"></div>
+        Plateforme n°1 de location vélo à Abidjan
+      </div>
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;line-height:1.1;margin-bottom:1.25rem;">Livrez plus vite,<br>gagnez <span style="color:var(--neon);">plus.</span></h1>
+      <p style="font-size:17px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:2.5rem;">AVF met à votre disposition une flotte de vélos de qualité pour vos livraisons urbaines à Abidjan. Réservez en ligne, payez facilement, roulez librement.</p>
+      <div class="d-flex gap-3 flex-wrap">
+        <a href="{% url 'accounts:inscription' %}" class="btn btn-avf" style="padding:14px 28px;font-size:15px;">
+          🚲 Je m'inscris comme livreur
+        </a>
+        <a href="{% url 'front:comment' %}" class="btn btn-avf-outline" style="padding:14px 28px;font-size:15px;">
+          Comment ça marche →
+        </a>
+      </div>
+      <div class="d-flex gap-5 mt-5">
+        <div><div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--neon);">200+</div><div style="font-size:13px;color:rgba(255,255,255,.55);">Vélos disponibles</div></div>
+        <div><div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--neon);">1 200</div><div style="font-size:13px;color:rgba(255,255,255,.55);">Livreurs actifs</div></div>
+        <div><div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--neon);">10</div><div style="font-size:13px;color:rgba(255,255,255,.55);">Communes couvertes</div></div>
+      </div>
+    </div>
+
+    <!-- Mini dashboard -->
+    <div style="background:rgba(45,11,87,.8);border:1px solid rgba(87,255,0,.2);border-radius:16px;padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <span style="font-size:13px;color:rgba(255,255,255,.6);font-family:'Space Grotesk',sans-serif;font-weight:600;">Tableau de bord flotte</span>
+        <span style="background:rgba(87,255,0,.15);color:var(--neon);font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">● EN DIRECT</span>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6"><div style="background:rgba(255,255,255,.05);border-radius:10px;padding:14px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--neon);">184</div><div style="font-size:11px;color:rgba(255,255,255,.5);">Vélos actifs</div></div></div>
+        <div class="col-6"><div style="background:rgba(255,255,255,.05);border-radius:10px;padding:14px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--orange);">94%</div><div style="font-size:11px;color:rgba(255,255,255,.5);">Taux utilisation</div></div></div>
+        <div class="col-6"><div style="background:rgba(255,255,255,.05);border-radius:10px;padding:14px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--neon);">3.2M</div><div style="font-size:11px;color:rgba(255,255,255,.5);">FCFA ce mois</div></div></div>
+        <div class="col-6"><div style="background:rgba(255,255,255,.05);border-radius:10px;padding:14px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:#b788ff;">12</div><div style="font-size:11px;color:rgba(255,255,255,.5);">En maintenance</div></div></div>
+      </div>
+      {% for code, nom, statut in velos_apercu %}
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;">{{ code }}</span>
+        <span class="{% if statut == 'disponible' %}badge-disponible{% elif statut == 'loue' %}badge-loue{% else %}badge-maintenance{% endif %}">{{ nom }}</span>
+      </div>
+      {% empty %}
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 14px;margin-bottom:8px;"><span style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;">AVF-YOP-0023</span><span class="badge-disponible">Disponible</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 14px;margin-bottom:8px;"><span style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;">AVF-ABJ-0107</span><span class="badge-loue">Loué</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 14px;"><span style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;">AVF-ADJ-0054</span><span class="badge-maintenance">Maintenance</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- COMMENT CA MARCHE -->
+<section style="padding:80px 2rem;background:linear-gradient(180deg,#0a0118,#130333);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-eyebrow">Simple & rapide</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;margin-bottom:3rem;">Comment ça <span style="color:var(--neon);">marche</span> ?</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(87,255,0,.12);border-radius:14px;overflow:hidden;">
+      {% for num, titre, desc, icon in steps %}
+      <div style="background:rgba(45,11,87,.4);padding:28px 22px;border-right:{% if not forloop.last %}1px solid rgba(87,255,0,.1){% else %}none{% endif %};">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:rgba(87,255,0,.15);line-height:1;margin-bottom:.75rem;">{{ num }}</div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:.5rem;">{{ titre }}</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;">{{ desc }}</div>
+      </div>
+      {% empty %}
+      <div style="background:rgba(45,11,87,.4);padding:28px 22px;border-right:1px solid rgba(87,255,0,.1);"><div style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:rgba(87,255,0,.15);">01</div><div style="font-weight:600;font-size:15px;margin:.5rem 0;">Inscription</div><div style="font-size:13px;color:rgba(255,255,255,.6);">Créez votre compte en ligne avec votre CNI.</div></div>
+      <div style="background:rgba(45,11,87,.4);padding:28px 22px;border-right:1px solid rgba(87,255,0,.1);"><div style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:rgba(87,255,0,.15);">02</div><div style="font-weight:600;font-size:15px;margin:.5rem 0;">Réservation</div><div style="font-size:13px;color:rgba(255,255,255,.6);">Choisissez votre vélo et votre durée.</div></div>
+      <div style="background:rgba(45,11,87,.4);padding:28px 22px;border-right:1px solid rgba(87,255,0,.1);"><div style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:rgba(87,255,0,.15);">03</div><div style="font-weight:600;font-size:15px;margin:.5rem 0;">Paiement</div><div style="font-size:13px;color:rgba(255,255,255,.6);">Orange Money, MTN, Wave ou espèces.</div></div>
+      <div style="background:rgba(45,11,87,.4);padding:28px 22px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:rgba(87,255,0,.15);">04</div><div style="font-weight:600;font-size:15px;margin:.5rem 0;">Livraison</div><div style="font-size:13px;color:rgba(255,255,255,.6);">Récupérez votre vélo et commencez à livrer.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section style="padding:80px 2rem;background:#0a0118;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-eyebrow text-center">Nos offres</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;text-align:center;margin-bottom:3rem;">Tarifs <span style="color:var(--neon);">transparents</span></h2>
+    <div class="row g-3 justify-content-center">
+      <div class="col-md-4">
+        <div style="background:rgba(45,11,87,.4);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.55);margin-bottom:10px;">Journalier</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;">1 500</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:1.5rem;">FCFA / jour</div>
+          <a href="{% url 'accounts:inscription' %}" class="btn btn-avf-outline w-100">Choisir</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div style="background:linear-gradient(135deg,rgba(87,255,0,.08),rgba(78,20,140,.6));border:1px solid var(--neon);border-radius:16px;padding:28px;position:relative;">
+          <div style="position:absolute;top:0;right:0;background:var(--neon);color:var(--purple-dark);font-size:11px;font-weight:700;padding:5px 14px;border-radius:0 0 0 10px;">⭐ Populaire</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.55);margin-bottom:10px;">Hebdomadaire</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;color:var(--neon);">8 000</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:1.5rem;">FCFA / semaine — économisez 22%</div>
+          <a href="{% url 'accounts:inscription' %}" class="btn btn-avf w-100">Choisir</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div style="background:rgba(45,11,87,.4);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.55);margin-bottom:10px;">Mensuel</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;color:var(--orange);">25 000</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:1.5rem;">FCFA / mois — économisez 45%</div>
+          <a href="{% url 'accounts:inscription' %}" class="btn btn-avf-outline w-100">Choisir</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section style="padding:80px 2rem;background:linear-gradient(135deg,#2D0B57,#4E148C);text-align:center;">
+  <div style="max-width:600px;margin:0 auto;">
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;margin-bottom:1rem;">Prêt à rejoindre AVF ?</h2>
+    <p style="color:rgba(255,255,255,.7);font-size:16px;margin-bottom:2rem;">Inscription gratuite, premier vélo disponible sous 24h.</p>
+    <a href="{% url 'accounts:inscription' %}" class="btn btn-avf" style="padding:16px 40px;font-size:16px;">Créer mon compte livreur</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#06000f;border-top:1px solid rgba(87,255,0,.1);padding:40px 2rem 24px;">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:2rem;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.75rem;">AVF <span style="color:var(--neon);">Abidjan Vélo Flotte</span></div>
+      <div style="font-size:13px;color:rgba(255,255,255,.4);line-height:1.7;max-width:220px;">La plateforme de référence pour la location de vélos aux livreurs d'Abidjan.</div>
+    </div>
+    <div>
+      <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:1rem;">Navigation</h4>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;">
+        <li><a href="{% url 'front:velos' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">Nos vélos</a></li>
+        <li><a href="{% url 'front:tarifs' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">Tarifs</a></li>
+        <li><a href="{% url 'front:faq' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">FAQ</a></li>
+        <li><a href="{% url 'front:contact' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:1rem;">Livreurs</h4>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;">
+        <li><a href="{% url 'accounts:inscription' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">S'inscrire</a></li>
+        <li><a href="{% url 'accounts:connexion' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">Se connecter</a></li>
+        <li><a href="{% url 'dashboard:index' %}" style="color:rgba(255,255,255,.4);font-size:13px;text-decoration:none;">Mon espace</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:1rem;">Contact</h4>
+      <div style="font-size:13px;color:rgba(255,255,255,.4);line-height:2;">
+        📍 Yopougon, Abidjan<br>
+        📞 +225 07 00 00 0000<br>
+        ✉️ contact@avf.ci
+      </div>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-size:12px;color:rgba(255,255,255,.3);">© 2026 Abidjan Vélo Flotte. Tous droits réservés.</div>
+    <div style="font-size:12px;color:var(--neon);font-weight:600;">🇨🇮 Fait pour Abidjan</div>
+  </div>
+</footer>
+{% endblock %}

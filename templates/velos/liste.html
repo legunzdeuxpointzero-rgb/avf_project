@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Flotte vélos – AVF{% endblock %}
+{% block content %}
+<div class="avf-main-inner">
+  <div class="page-header d-flex justify-content-between align-items-start">
+    <div>
+      <div class="section-eyebrow">Flotte</div>
+      <h1>Vélos <span style="font-size:1rem;color:rgba(255,255,255,.4);font-weight:400;">({{ stats.total }})</span></h1>
+    </div>
+    <a href="{% url 'velos:ajouter' %}" class="btn btn-avf">+ Immatriculer un vélo</a>
+  </div>
+
+  <!-- Stats rapides -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-val">{{ stats.disponibles }}</div><div class="stat-label">Disponibles</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-val" style="color:var(--orange);">{{ stats.loues }}</div><div class="stat-label">Loués</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-val" style="color:#b788ff;">{{ stats.maintenance }}</div><div class="stat-label">Maintenance</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-val">{{ stats.total }}</div><div class="stat-label">Total flotte</div></div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="avf-card mb-4 avf-form">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Rechercher</label>
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" name="q" class="form-control" placeholder="AVF-YOP-0001, marque…" value="{{ request.GET.q }}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Statut</label>
+        <select name="statut" class="form-select">
+          <option value="">Tous</option>
+          {% for val, label in statuts %}
+          <option value="{{ val }}" {% if request.GET.statut == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Commune</label>
+        <select name="commune" class="form-select">
+          <option value="">Toutes</option>
+          {% for c in communes %}
+          <option value="{{ c.pk }}" {% if request.GET.commune == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-avf w-100">Filtrer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Grille de vélos -->
+  <div class="row g-3">
+    {% for velo in velos %}
+    <div class="col-md-6 col-lg-4">
+      <div class="avf-card h-100" style="transition:border-color .2s,transform .2s;cursor:pointer;"
+           onmouseover="this.style.borderColor='rgba(87,255,0,.4)';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.borderColor='';this.style.transform=''">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--neon);">{{ velo.numero_avf }}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:2px;">{{ velo.commune.nom }}</div>
+          </div>
+          {% if velo.statut == 'disponible' %}<span class="badge-disponible">Disponible</span>
+          {% elif velo.statut == 'loue' %}<span class="badge-loue">Loué</span>
+          {% elif velo.statut == 'maintenance' %}<span class="badge-maintenance">Maintenance</span>
+          {% else %}<span class="badge-hors-service">Hors service</span>{% endif %}
+        </div>
+
+        <div style="background:rgba(255,255,255,.04);border-radius:10px;height:90px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+          <svg width="80" height="55" viewBox="0 0 80 55" fill="none" stroke="var(--neon)" stroke-width="1.5" opacity=".85">
+            <circle cx="15" cy="42" r="10"/>
+            <circle cx="65" cy="42" r="10"/>
+            <path d="M15 42 L25 18 L44 18 L65 42 M35 18 L35 10 M25 18 L58 18"/>
+          </svg>
+        </div>
+
+        <div style="font-weight:600;font-size:15px;margin-bottom:4px;">{{ velo.marque }} {{ velo.modele }}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.55);margin-bottom:1rem;">{{ velo.couleur }} · {{ velo.get_etat_display }}</div>
+
+        <div class="d-flex gap-2">
+          <a href="{% url 'velos:detail' velo.pk %}" class="btn btn-avf-outline btn flex-grow-1" style="padding:6px;font-size:12px;text-align:center;">Détail</a>
+          <a href="{% url 'velos:modifier' velo.pk %}" class="btn btn-avf btn flex-grow-1" style="padding:6px;font-size:12px;text-align:center;">Modifier</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="avf-card text-center" style="padding:4rem;">
+        <div style="color:rgba(255,255,255,.3);font-size:14px;">Aucun vélo trouvé dans la flotte.</div>
+        <a href="{% url 'velos:ajouter' %}" class="btn btn-avf mt-3">Immatriculer le premier vélo</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-center mt-4">
+    <nav><ul class="pagination pagination-sm mb-0 gap-1">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a></li>{% endif %}
+      {% for num in page_obj.paginator.page_range %}<li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

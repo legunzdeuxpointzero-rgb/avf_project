@@ -1,0 +1,12 @@
+[
+  {"model": "livreurs.commune", "pk": 1, "fields": {"nom": "Yopougon", "code": "YOP"}},
+  {"model": "livreurs.commune", "pk": 2, "fields": {"nom": "Abobo", "code": "ABO"}},
+  {"model": "livreurs.commune", "pk": 3, "fields": {"nom": "Adjamé", "code": "ADJ"}},
+  {"model": "livreurs.commune", "pk": 4, "fields": {"nom": "Cocody", "code": "COC"}},
+  {"model": "livreurs.commune", "pk": 5, "fields": {"nom": "Plateau", "code": "PLT"}},
+  {"model": "livreurs.commune", "pk": 6, "fields": {"nom": "Marcory", "code": "MAR"}},
+  {"model": "livreurs.commune", "pk": 7, "fields": {"nom": "Koumassi", "code": "KOU"}},
+  {"model": "livreurs.commune", "pk": 8, "fields": {"nom": "Treichville", "code": "TRE"}},
+  {"model": "livreurs.commune", "pk": 9, "fields": {"nom": "Attécoubé", "code": "ATT"}},
+  {"model": "livreurs.commune", "pk": 10, "fields": {"nom": "Port-Bouet", "code": "PBT"}}
+]

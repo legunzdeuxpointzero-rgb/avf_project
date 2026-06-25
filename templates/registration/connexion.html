@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Connexion – AVF{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+  <div style="width:100%;max-width:420px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="width:56px;height:56px;background:var(--neon);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+        <svg width="28" height="22" viewBox="0 0 28 22" fill="none">
+          <circle cx="5" cy="17" r="4" stroke="#2D0B57" stroke-width="2"/>
+          <circle cx="23" cy="17" r="4" stroke="#2D0B57" stroke-width="2"/>
+          <path d="M5 17L9 7L15 7L23 17M13 7L13 3M9 7L21 7" stroke="#2D0B57" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:.25rem;">Connexion à AVF</h1>
+      <p style="color:rgba(255,255,255,.55);font-size:14px;">Accédez à votre espace livreur</p>
+    </div>
+
+    <div class="avf-card avf-form">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Adresse email</label>
+          <input type="email" name="email" class="form-control" placeholder="votre@email.com" required
+                 value="{{ form.email.value|default:'' }}">
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Mot de passe</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-avf w-100" style="padding:12px;">Se connecter</button>
+      </form>
+      <div style="text-align:center;margin-top:1.25rem;font-size:13px;color:rgba(255,255,255,.5);">
+        Pas encore de compte ?
+        <a href="{% url 'accounts:inscription' %}" style="color:var(--neon);text-decoration:none;font-weight:600;"> S'inscrire</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

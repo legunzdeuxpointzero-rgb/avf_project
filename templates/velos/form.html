@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Modifier{% else %}Immatriculer{% endif %} un vélo – AVF{% endblock %}
+{% block content %}
+<div class="avf-main-inner">
+  <div class="page-header">
+    <div class="breadcrumb"><a href="{% url 'velos:liste' %}">Vélos</a> › {% if object %}Modifier {{ object.numero_avf }}{% else %}Nouveau vélo{% endif %}</div>
+    <h1>{% if object %}Modifier le vélo{% else %}Immatriculer un vélo{% endif %}</h1>
+  </div>
+
+  {% if not object %}
+  <div class="alert alert-info mb-4" style="font-size:14px;">
+    📋 Le numéro AVF sera généré automatiquement au format <strong>AVF-COMMUNE-XXXX</strong>.
+  </div>
+  {% endif %}
+
+  <div class="avf-card avf-form" style="max-width:720px;">
+    <form method="post">
+      {% csrf_token %}
+      <div class="section-eyebrow mb-3">Informations vélo</div>
+      <div class="row g-3">
+        {% if not object %}
+        <div class="col-md-6">
+          <label class="form-label">Commune *</label>
+          <select name="commune" class="form-select" required>
+            <option value="">Sélectionner une commune…</option>
+            {% for c in form.commune.field.queryset %}
+            <option value="{{ c.pk }}" {% if form.commune.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }} ({{ c.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="col-md-6">
+          <label class="form-label">Marque *</label>
+          <input type="text" name="marque" class="form-control" placeholder="ex: Trek, Giant, Décathlon…" value="{{ form.marque.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Modèle *</label>
+          <input type="text" name="modele" class="form-control" placeholder="ex: FX3, Escape 3…" value="{{ form.modele.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Couleur</label>
+          <input type="text" name="couleur" class="form-control" placeholder="Noir, Blanc, Rouge…" value="{{ form.couleur.value|default:'' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date d'achat *</label>
+          <input type="date" name="date_achat" class="form-control" value="{{ form.date_achat.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Prix d'achat (FCFA) *</label>
+          <input type="number" name="prix_achat" class="form-control" placeholder="85000" value="{{ form.prix_achat.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">État initial</label>
+          <select name="etat" class="form-select">
+            {% for val, label in form.etat.field.choices %}
+            <option value="{{ val }}" {% if form.etat.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if object %}
+        <div class="col-md-6">
+          <label class="form-label">Statut</label>
+          <select name="statut" class="form-select">
+            {% for val, label in form.statut.field.choices %}
+            <option value="{{ val }}" {% if form.statut.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="col-12">
+          <label class="form-label">Description / Notes</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Caractéristiques, équipements, remarques…">{{ form.description.value|default:'' }}</textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-3 mt-4">
+        <button type="submit" class="btn btn-avf" style="padding:11px 28px;">
+          {% if object %}Enregistrer{% else %}Immatriculer le vélo{% endif %}
+        </button>
+        <a href="{% url 'velos:liste' %}" class="btn btn-avf-outline">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

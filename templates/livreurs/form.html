@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Modifier{% else %}Ajouter{% endif %} un livreur – AVF{% endblock %}
+{% block content %}
+<div class="avf-main-inner">
+  <div class="page-header">
+    <div class="breadcrumb"><a href="{% url 'livreurs:liste' %}">Livreurs</a> › {% if object %}Modifier {{ object.nom_complet }}{% else %}Ajouter un livreur{% endif %}</div>
+    <h1>{% if object %}Modifier le livreur{% else %}Ajouter un livreur{% endif %}</h1>
+  </div>
+
+  <div class="avf-card avf-form" style="max-width:760px;">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="section-eyebrow mb-3">Identité</div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Nom *</label>
+          <input type="text" name="nom" class="form-control" value="{{ form.nom.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Prénom *</label>
+          <input type="text" name="prenom" class="form-control" value="{{ form.prenom.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Téléphone *</label>
+          <input type="text" name="telephone" class="form-control" value="{{ form.telephone.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Téléphone urgence</label>
+          <input type="text" name="telephone_urgence" class="form-control" value="{{ form.telephone_urgence.value|default:'' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email *</label>
+          <input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date de naissance *</label>
+          <input type="date" name="date_naissance" class="form-control" value="{{ form.date_naissance.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Numéro CNI *</label>
+          <input type="text" name="cni" class="form-control" value="{{ form.cni.value|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Commune *</label>
+          <select name="commune" class="form-select" required>
+            <option value="">Sélectionner…</option>
+            {% for commune in form.commune.field.queryset %}
+            <option value="{{ commune.pk }}" {% if form.commune.value|stringformat:"s" == commune.pk|stringformat:"s" %}selected{% endif %}>{{ commune.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Adresse</label>
+          <textarea name="adresse" class="form-control" rows="2">{{ form.adresse.value|default:'' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Photo</label>
+          <input type="file" name="photo" class="form-control" accept="image/*">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Photo CNI</label>
+          <input type="file" name="photo_cni" class="form-control" accept="image/*">
+        </div>
+        {% if object %}
+        <div class="col-md-6">
+          <label class="form-label">Statut</label>
+          <select name="statut" class="form-select">
+            {% for val, label in form.statut.field.choices %}
+            <option value="{{ val }}" {% if form.statut.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2">{{ form.notes.value|default:'' }}</textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn btn-avf" style="padding:11px 28px;">
+          {% if object %}Enregistrer les modifications{% else %}Ajouter le livreur{% endif %}
+        </button>
+        <a href="{% url 'livreurs:liste' %}" class="btn btn-avf-outline">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

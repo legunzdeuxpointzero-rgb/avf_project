@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Livreurs – AVF{% endblock %}
+{% block content %}
+<div class="avf-main-inner">
+  <div class="page-header d-flex justify-content-between align-items-start">
+    <div>
+      <div class="section-eyebrow">Gestion</div>
+      <h1>Livreurs <span style="font-size:1rem;color:rgba(255,255,255,.4);font-weight:400;">({{ page_obj.paginator.count }})</span></h1>
+    </div>
+    <a href="{% url 'livreurs:ajouter' %}" class="btn btn-avf">+ Ajouter un livreur</a>
+  </div>
+
+  <!-- Filtres -->
+  <div class="avf-card mb-4 avf-form">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Rechercher</label>
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" name="q" class="form-control" placeholder="Nom, prénom, CNI…" value="{{ q }}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Statut</label>
+        <select name="statut" class="form-select">
+          <option value="">Tous les statuts</option>
+          {% for val, label in statuts %}
+          <option value="{{ val }}" {% if statut_filtre == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-avf w-100">Filtrer</button>
+      </div>
+      <div class="col-md-2">
+        <a href="{% url 'livreurs:liste' %}" class="btn btn-avf-outline w-100">Réinitialiser</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="avf-card">
+    <table class="avf-table">
+      <thead>
+        <tr>
+          <th>Livreur</th>
+          <th>Téléphone</th>
+          <th>Commune</th>
+          <th>CNI</th>
+          <th>Inscription</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for livreur in livreurs %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ livreur.nom_complet }}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.5);">{{ livreur.email }}</div>
+          </td>
+          <td>{{ livreur.telephone }}</td>
+          <td>{{ livreur.commune.nom }}</td>
+          <td style="font-family:'Space Grotesk',sans-serif;font-size:13px;">{{ livreur.cni }}</td>
+          <td style="font-size:12px;color:rgba(255,255,255,.6);">{{ livreur.date_inscription|date:"d/m/Y" }}</td>
+          <td>
+            {% if livreur.statut == 'actif' %}<span class="badge-actif">Actif</span>
+            {% elif livreur.statut == 'suspendu' %}<span class="badge-suspendu">Suspendu</span>
+            {% elif livreur.statut == 'en_attente' %}<span class="badge-maintenance">En attente</span>
+            {% else %}<span class="badge-maintenance">{{ livreur.get_statut_display }}</span>{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{% url 'livreurs:detail' livreur.pk %}" class="btn btn-avf-outline btn" style="padding:5px 12px;font-size:12px;">Voir</a>
+              <a href="{% url 'livreurs:modifier' livreur.pk %}" class="btn btn-avf btn" style="padding:5px 12px;font-size:12px;">Modifier</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align:center;padding:3rem;color:rgba(255,255,255,.4);">
+            Aucun livreur trouvé.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="d-flex justify-content-center mt-3">
+      <nav><ul class="pagination pagination-sm mb-0 gap-1">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&statut={{ statut_filtre }}">‹</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}&q={{ q }}&statut={{ statut_filtre }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&statut={{ statut_filtre }}">›</a></li>
+        {% endif %}
+      </ul></nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord – AVF{% endblock %}
+{% block content %}
+<div class="avf-main-inner">
+  <div class="page-header d-flex justify-content-between align-items-start">
+    <div>
+      <div class="section-eyebrow">Back office</div>
+      <h1>Tableau de bord</h1>
+    </div>
+    <a href="{% url 'velos:ajouter' %}" class="btn btn-avf">+ Immatriculer un vélo</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-val">{{ total_velos }}</div>
+        <div class="stat-label">Vélos total</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-val" style="color:#FF7A00;">{{ velos_loues }}</div>
+        <div class="stat-label">Vélos loués</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-val">{{ livreurs_actifs }}</div>
+        <div class="stat-label">Livreurs actifs</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-val" style="color:#b788ff;">{{ taux_utilisation }}%</div>
+        <div class="stat-label">Taux utilisation</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-4">
+      <div class="avf-card h-100">
+        <div class="section-eyebrow">Finances</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--neon);">{{ revenus_mois|floatformat:0 }} FCFA</div>
+        <div style="color:rgba(255,255,255,.55);font-size:13px;margin-top:4px;">Revenus ce mois</div>
+        <hr style="border-color:rgba(255,255,255,.08);margin:1rem 0;">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div style="font-size:13px;color:rgba(255,255,255,.55);">Aujourd'hui</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;">{{ revenus_jour|floatformat:0 }} FCFA</div>
+          </div>
+          <div>
+            <div style="font-size:13px;color:rgba(255,255,255,.55);">En attente</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;color:#FF7A00;">{{ reservations_en_attente }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="avf-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-eyebrow mb-0">Dernières réservations</div>
+          <a href="{% url 'reservations:liste' %}" style="font-size:13px;color:var(--neon);text-decoration:none;">Voir tout →</a>
+        </div>
+        {% if dernieres_reservations %}
+        <table class="avf-table">
+          <thead><tr><th>Livreur</th><th>Vélo</th><th>Dates</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for resa in dernieres_reservations %}
+            <tr>
+              <td><strong>{{ resa.livreur.nom_complet }}</strong></td>
+              <td style="font-family:'Space Grotesk',sans-serif;font-size:13px;">{{ resa.velo.numero_avf }}</td>
+              <td style="font-size:12px;color:rgba(255,255,255,.6);">{{ resa.date_debut }} → {{ resa.date_fin }}</td>
+              <td>
+                {% if resa.statut == 'en_attente' %}<span class="badge-loue">En attente</span>
+                {% elif resa.statut == 'validee' %}<span class="badge-disponible">Validée</span>
+                {% else %}<span class="badge-maintenance">{{ resa.get_statut_display }}</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:rgba(255,255,255,.4);font-size:14px;text-align:center;padding:2rem 0;">Aucune réservation pour le moment.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="avf-card">
+    <div class="section-eyebrow">État de la flotte en temps réel</div>
+    <div class="row g-3 mt-1">
+      {% for label, val, color, bg in flotte_stats %}
+      <div class="col-6 col-lg-3">
+        <div style="background:{{ bg }};border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:{{ color }};">{{ val }}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">{{ label }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-6 col-lg-3">
+        <div style="background:rgba(87,255,0,.07);border:1px solid rgba(87,255,0,.2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--neon);">{{ velos_disponibles }}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">Disponibles</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div style="background:rgba(255,122,0,.07);border:1px solid rgba(255,122,0,.2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--orange);">{{ velos_loues }}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">Loués</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div style="background:rgba(183,136,255,.07);border:1px solid rgba(183,136,255,.2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:#b788ff;">{{ velos_maintenance }}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">Maintenance</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div style="background:rgba(255,60,60,.07);border:1px solid rgba(255,60,60,.2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:#ff6b6b;">{{ locations_en_cours }}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">Locations actives</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
